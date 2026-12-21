@@ -1,0 +1,12 @@
+{
+  "name": "Echo Voice Translator",
+  "short_name": "Echo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f1",
+  "theme_color": "#f6f6f1",
+  "icons": [
+    {"src":"/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/icon-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

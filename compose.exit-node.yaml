@@ -1,0 +1,9 @@
+# Linux only. Use when Docker bridge traffic fails through a Tailscale exit node.
+services:
+  translator:
+    build:
+      network: host
+    network_mode: host
+    ports: !reset []
+    # Host mode bypasses port publishing. Keep the unauthenticated app local.
+    command: ["uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", "8000", "--ws-per-message-deflate", "false"]
