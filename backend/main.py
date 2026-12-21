@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from websockets.asyncio.client import connect
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+logger = logging.getLogger("uvicorn.error")
 busy = asyncio.Lock()
 IDLE_RMS = 180
 SILENCE, RECORD, RESPONSE, TOTAL = 5, 60, 10, 120
@@ -187,26 +188,30 @@ async def translate(phone: WebSocket):
     try:
         await phone.accept()
         started_at = monotonic()
-        connected = False
+        opened_at = None
         try:
             key = os.getenv("OPENAI_API_KEY")
             if not key:
                 raise TurnError("Set OPENAI_API_KEY on the server.")
-            async with asyncio.timeout(TOTAL):
-                async with open_live(key) as live:
-                    connected = True
+            try:
+                async with asyncio.timeout(TOTAL), open_live(key) as live:
+                    opened_at = monotonic()
+                    logger.info("OpenAI WebSocket opened in %.3fs", opened_at - started_at)
                     try:
                         await relay(phone, live)
                     finally:
                         with suppress(Exception):
                             async with asyncio.timeout(1):
                                 await live.send('{"type":"session.close"}')
+            finally:
+                if opened_at is not None:
+                    logger.info("OpenAI WebSocket closed after %.3fs", monotonic() - opened_at)
             await phone.send_json({"type": "done"})
         except WebSocketDisconnect:
             return
         except Exception as exc:
             if isinstance(exc, TimeoutError):
-                message = ("Translation reached the session time limit." if connected else
+                message = ("Translation reached the session time limit." if opened_at is not None else
                            "Timed out connecting the server to OpenAI. Check the server network.")
             elif isinstance(exc, TurnError):
                 message = str(exc)

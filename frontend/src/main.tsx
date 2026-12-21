@@ -101,11 +101,11 @@ function App() {
       <div className="brand">
         <svg width="31" height="32" viewBox="0 0 31 32" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
           <path d="M3 14v5m6-11v16M15 3v26m6-20v14m6-10v6"/>
-        </svg>Echo
+        </svg>
+        <h1>English <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h21l-5-5m5 13H3l5 5"/></svg> <span lang="zh-Hans">中文</span></h1>
       </div>
       <span className={'status ' + (status === 'Standby' ? '' : 'active')} role="status">{status}</span>
     </header>
-    <h1>English <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h21l-5-5m5 13H3l5 5"/></svg> <span lang="zh-Hans">中文</span></h1>
     <article>
       <section>
         <h2><svg viewBox="0 0 24 24"><path d="M4 17l-1 4 6-2h9a3 3 0 003-3V6a3 3 0 00-3-3H6a3 3 0 00-3 3v8q0 2 1 3Z"/><path d="M8 9h8m-8 4h5"/></svg>Original</h2>
@@ -146,7 +146,7 @@ function App() {
           </svg>
         </button>
       </div>
-      <strong>{label}</strong>
+      {mic !== 'ready' && <strong>{label}</strong>}
     </footer>
   </main>
 }

@@ -56,7 +56,8 @@ def live(monkeypatch):
 
 
 @pytest.mark.parametrize("auto", [True, False])
-def test_translate(live, monkeypatch, auto):
+def test_translate(live, monkeypatch, auto, caplog):
+    caplog.set_level("INFO", logger="uvicorn.error")
     if auto:
         monkeypatch.setattr(main, "SILENCE", .05)
     with client.websocket_connect(url, headers=headers) as ws:
@@ -70,6 +71,9 @@ def test_translate(live, monkeypatch, auto):
         assert ws.receive_json() == {"type": "output", "text": "你好"}
         assert ws.receive_bytes() + ws.receive_bytes() == speech
         assert ws.receive_json()["type"] == "done"
+    assert [line.split()[2] for line in caplog.messages if line.startswith("OpenAI WebSocket ")] == [
+        "opened", "closed"
+    ]
     assert len(live.pcm) == 960
     assert live.sent[-1] == "session.close"
 
@@ -134,6 +138,7 @@ def test_microphone_diagnostics(live, frame, reason, caplog):
     ("total", "session time limit"),
 ])
 def test_timeout_stage(live, monkeypatch, stage, reason, caplog):
+    caplog.set_level("INFO", logger="uvicorn.error")
     if stage == "connect":
         def timeout(url, **kwargs):
             assert kwargs["happy_eyeballs_delay"] == 0.25
@@ -152,6 +157,8 @@ def test_timeout_stage(live, monkeypatch, stage, reason, caplog):
         assert reason in ws.receive_json()["text"]
     assert reason in caplog.text
     assert "test-only" not in caplog.text
+    assert caplog.text.count("OpenAI WebSocket opened") == (stage != "connect")
+    assert caplog.text.count("OpenAI WebSocket closed") == (stage != "connect")
 
 
 def test_silent_output_does_not_prolong_playback(live, monkeypatch):
