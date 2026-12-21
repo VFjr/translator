@@ -96,31 +96,42 @@ function App() {
     mic === 'retry' ? 'Tap to enable microphone' :
     {Standby:'Hold to speak', Listening:'Release to translate',
                  Translating:'Translating…', Playing:'Hold to speak again'}[status]
+  const indicator = mic === 'checking' ? 'Preparing' : mic === 'retry' ? 'Mic off' :
+    status === 'Standby' ? 'Ready' : status
   return <main>
     <header>
       <div className="brand">
-        <svg width="31" height="32" viewBox="0 0 31 32" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
-          <path d="M3 14v5m6-11v16M15 3v26m6-20v14m6-10v6"/>
+        <svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32" fill="currentColor">
+          <path d="M6 13l4-4h18l-6-6 3-3 10 10-1 3zM30 19l-4 4H8l6 6-3 3L1 22l1-3z"/>
         </svg>
-        <h1>English <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h21l-5-5m5 13H3l5 5"/></svg> <span lang="zh-Hans">中文</span></h1>
+        <h1>English
+          <svg aria-label="to and from" role="img" width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <path d="M2 8h24M8 2L2 8l6 6M20 2l6 6-6 6"/>
+          </svg>
+          <span lang="zh-Hans">中文</span>
+        </h1>
       </div>
-      <span className={'status ' + (status === 'Standby' ? '' : 'active')} role="status">{status}</span>
+      <span className="status" data-state={indicator} role="status">{indicator}</span>
     </header>
     <article>
       <section>
-        <h2><svg viewBox="0 0 24 24"><path d="M4 17l-1 4 6-2h9a3 3 0 003-3V6a3 3 0 00-3-3H6a3 3 0 00-3 3v8q0 2 1 3Z"/><path d="M8 9h8m-8 4h5"/></svg>Original</h2>
-        <p dir="auto">{original || <span>{listening ? 'Listening…' : 'Speak in either language'}</span>}</p>
+        <h2>Original</h2>
+        <p dir="auto" lang={/\p{Script=Han}/u.test(original) ? 'zh-Hans' : 'en'}>
+          {original || <span>{listening ? 'Listening…' : 'Speak in either language'}</span>}
+        </p>
       </section>
       <section>
-        <h2><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>Translation</h2>
-        <p dir="auto" aria-live="polite">{translation || <span>Translation will appear here</span>}</p>
+        <h2>Translation</h2>
+        <p dir="auto" lang={/\p{Script=Han}/u.test(translation) ? 'zh-Hans' : 'en'} aria-live="polite">
+          {translation || <span>Translation will appear here</span>}
+        </p>
       </section>
     </article>
     <footer>
       {error && <div role="alert">{error}</div>}
       <div className="controls">
-        {[false,true].map(reverse => <div key={String(reverse)} className={'wave ' + (reverse?'right':'')}>
-          {[4,8,16,10,24,14,32,18,12,22,38,24,12,18,8].map((h,i) =>
+        {[false,true].map(reverse => <div key={String(reverse)} aria-hidden="true" className={'wave ' + (reverse?'right':'')}>
+          {[4,10,13,27,18,35,19,10,5].map((h,i) =>
             <i key={i} style={{height:h,animationDelay:(-i * .13)+'s'}}/>)}
         </div>)}
         <button className={listening ? 'recording' : ''} aria-label={label}
@@ -141,12 +152,12 @@ function App() {
           onPointerCancel={() => turn.current?.stop()}
           onKeyDown={e => {if (mic === 'ready' && [' ', 'Enter'].includes(e.key)) {e.preventDefault(); if (!e.repeat) start()}}}
           onKeyUp={e => {if ([' ', 'Enter'].includes(e.key)) turn.current?.release()}}>
-          <svg width="46" height="46" viewBox="0 0 48 48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none">
+          <svg aria-hidden="true" width="64" height="64" viewBox="0 0 48 48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none">
             <rect x="17" y="5" width="14" height="25" rx="7"/><path d="M10 22a14 14 0 0028 0M24 36v7m-7 0h14"/>
           </svg>
         </button>
       </div>
-      {mic !== 'ready' && <strong>{label}</strong>}
+      <strong>{label}</strong>
     </footer>
   </main>
 }
