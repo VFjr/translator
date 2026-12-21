@@ -1,30 +1,34 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Lato, sans-serif;
   color: #191a1c;
-  background: #141414;
+  background: #f7f4ef;
   --accent: #95b6cc;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
-#root {
-  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-           max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-}
 main {
-  --inset: clamp(18px, 6vw, 31px);
-  margin: auto;
-  width: min(100%, 480px);
-  height: min(988px, 100vh - 28px);
-  height: min(988px, 100dvh - max(14px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)));
+  --inset: max(clamp(18px, 6vw, 31px), env(safe-area-inset-left), env(safe-area-inset-right));
+  height: 100vh;
+  height: 100dvh;
   min-height: 440px;
   display: flex;
   flex-direction: column;
   background: #f7f4ef;
-  border-radius: 12px;
   overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+@media (min-width: 601px) and (min-height: 521px) {
+  #root {
+    display: flex;
+    min-height: 100dvh;
+    background: #141414;
+  }
+  main {
+    margin: auto;
+    width: 480px;
+    height: min(988px, 100dvh - 28px);
+    border-radius: 12px;
+  }
 }
 header, .brand, .status, h1, .controls, .wave { display:flex; align-items:center }
 header {
@@ -74,12 +78,13 @@ p:lang(zh) {
 p span { color:#77726c; font-size:.72em }
 footer {
   background:#282828; color:#f6f3ee; text-align:center;
-  padding:clamp(16px, 2.75svh, 28px) var(--inset) clamp(18px, 3.8svh, 39px);
+  padding:clamp(12px, 1.8svh, 18px) var(--inset);
+  padding-bottom:max(clamp(14px, 2svh, 20px), env(safe-area-inset-bottom));
 }
 [role=alert] { font-size:15px; color:#ffb8aa; margin:0 auto 16px }
 .controls { justify-content:center; gap:clamp(14px, 5.3vw, 27px) }
 button {
-  order:1; flex:none; width:clamp(80px, min(27vw, 13svh), 128px); aspect-ratio:1;
+  order:1; flex:none; width:clamp(68px, min(21vw, 10svh), 96px); aspect-ratio:1;
   border-radius:50%; border:none; padding:0;
   display:grid; place-items:center; color:#191a1c; background:#a3bfd3;
   cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none;
@@ -97,12 +102,13 @@ button.recording { background:#f49d8e }
   .controls:has(.recording) i { animation:pulse .55s ease-in-out infinite alternate }
   @keyframes pulse { from { transform: scaleY(.4) } to { transform:scaleY(1.6) } }
 }
-strong { display:block; font-size:clamp(17px, 4.2vw, 21px); margin-top:clamp(8px, 1.4svh, 14px); font-weight:600 }
+strong { display:block; font-size:clamp(16px, 4vw, 18px); margin-top:8px; font-weight:600 }
 @media (max-width:359px) {
   .brand > svg { display:none }
 }
 @media (max-height:600px) {
-  header, footer { padding-block:8px }
+  header { padding-block:8px }
+  footer { padding-block:8px max(8px, env(safe-area-inset-bottom)) }
   section { padding-block:10px }
   p, p:lang(zh) { margin-top:6px; font-size:21px }
   button { width:64px }
